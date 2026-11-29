@@ -1,7 +1,7 @@
-"""Central configuration: paths, canonical labels, and every tunable cleaning assumption.
+"""Central configuration: paths, canonical labels, and every tunable pipeline assumption.
 
 Importing this module creates the output folders (mkdir parents, exist_ok).
-Change an assumption here, not in clean.py.
+Change an assumption here, not in clean.py or anomalies.py.
 """
 from __future__ import annotations
 
@@ -121,4 +121,49 @@ REGION_FILL_POLICY = "unique"
 MACRO_BOUNDS = {"ISM_Manufacturing_PMI": (20.0, 80.0)}  # value outside -> try x10, else set missing then interpolate
 MACRO_INTERP_LIMIT = 2                                    # max consecutive months interpolated
 
-# Lifecycle: stage 1 only FLAGS sales outside Launch/EOL; stage 2 decides what to do with them.
+# --------------------------------------------------------------------------- Stage 2: anomalies & stockouts (EASY TO CHANGE)
+# Seasonal baseline estimation (level-adjusted seasonal expectation per SKU-Region)
+MIN_OBS_FOR_SEASONAL = 3            # min clean positive obs per (SKU_ID, Region, Month) before family fallback
+SEASONAL_FACTOR_CLIP = (0.4, 2.5)   # bounds on monthly seasonal multiplier
+SEASONAL_LEVEL_WINDOW = 13          # centered rolling median window (months) on deseasonalised demand
+
+# Unlisted stockout detection
+UNLISTED_STOCKOUT_MIN_BASELINE = 5.0    # ignore tiny/intermittent baselines below this unit level
+UNLISTED_STOCKOUT_DROP_RATIO = 0.55     # Units_Sold < ratio * seasonal_expected triggers drop check
+UNLISTED_SEVERE_DROP_RATIO = 0.35       # severe drop ratio for non-intermittent series without event/catch-up
+UNLISTED_STOCKOUT_MAX_ZERO_FRAC = 0.25  # max historical zero-order share to flag standalone severe drops
+BACKORDER_CATCHUP_RATIO = 1.25          # t+1 Units_Sold >= ratio * seasonal_expected(t+1) indicates catch-up
+
+# Stage 2 decimal/scale residual check (for extreme unfixed Spike_Candidate or x0.1/x0.01 drops)
+STAGE2_SCALE_HIGH_REL = 8.0             # >= 8x seasonal_expected with exact 10/100 factor -> ERROR_unit_scale
+STAGE2_SCALE_LOW_MAX_REL = 0.12         # <= 0.12x seasonal_expected where *10 or *100 lands in plausible band
+STAGE2_SCALE_MIN_BASELINE = 20.0        # min baseline to avoid false x0.1 detection on small series
+
+# Robust z-score (MAD) & IQR residual thresholds
+ROBUST_Z_THRESHOLD = 4.5                # |modified z-score| on log1p residuals
+IQR_MULTIPLIER = 2.5                    # Tukey fence multiplier on family-region log residuals
+
+# Event-based anomaly classification
+EARLY_BUYING_MIN_PRICE_HIKE_PCT = 3.0   # Jan price hike % required to classify Nov/Dec surge as REAL_early_buying
+EARLY_BUYING_SURGE_RATIO = 1.35         # Nov/Dec Units_Sold >= ratio * seasonal_expected
+EVENT_IMPACT_LOW_RATIO = 0.75           # drop threshold under Holiday / Disruption / Logistics / Customer Event
+EVENT_IMPACT_HIGH_RATIO = 1.35          # surge threshold under Holiday / Event
+
+# Structural breaks, ordering-cycle changes, and lost accounts
+STRUCTURAL_BREAK_WINDOW = 6             # trailing vs forward window (months)
+STRUCTURAL_BREAK_MIN_OBS = 4            # min valid obs per side
+STRUCTURAL_BREAK_RATIO = 1.8            # >= 1.8x up or <= 1/1.8 down sustained shift
+CYCLE_WINDOW = 12                       # trailing vs forward window (months) for ADI comparison
+CYCLE_ADI_DELTA = 0.75                  # min change in ADI (avg inter-demand interval)
+CYCLE_ZERO_FRAC_DELTA = 0.25            # min change in zero-order fraction
+LOST_ACCOUNT_MIN_PRIOR_POS = 6          # min positive months before zero streak
+LOST_ACCOUNT_MIN_ZERO_TAIL = 6          # min consecutive trailing zero months at DATA_END
+
+# Master-data conflicts (Business Rule 5: no sales before Launch_Date or after EOL_Date)
+#   "zero_all"      -> set Units_Unconstrained = 0 on all out-of-lifecycle rows
+#   "smart_launch"  -> zero after EOL; before Launch, zero if <=2 months early (pilot), keep if >=3 months (master date wrong)
+LIFECYCLE_CONFLICT_POLICY = "smart_launch"
+LIFECYCLE_PILOT_MONTHS = 2
+
+# Optional IsolationForest (explicitly skipped by default; rules + MAD z-score + IQR cover domain anomalies transparently)
+USE_ISOLATION_FOREST = False

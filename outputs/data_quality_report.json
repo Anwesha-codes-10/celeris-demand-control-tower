@@ -437,5 +437,136 @@
         }
       }
     }
+  },
+  "stages_completed": [
+    "cleaning",
+    "anomalies"
+  ],
+  "stage2_anomalies": {
+    "generated_at_utc": "2026-11-29T07:28:35+00:00",
+    "runtime_seconds": 7.199,
+    "rows_train_unconstrained": 244566,
+    "rows_anomaly_register": 94365,
+    "stockouts": {
+      "listed_matched_rows": 5804,
+      "listed_unmatched_rows": 26,
+      "shipped_vs_train_mismatches": 137,
+      "shipped_mismatch_sample": [
+        {
+          "Date": "2019-12-01",
+          "SKU_ID": "PTC-023",
+          "Region": "Latin America",
+          "train_units": NaN,
+          "stockout_shipped": 0.0
+        },
+        {
+          "Date": "2020-02-01",
+          "SKU_ID": "CSS-007",
+          "Region": "North America",
+          "train_units": NaN,
+          "stockout_shipped": 29.0
+        },
+        {
+          "Date": "2020-04-01",
+          "SKU_ID": "CSS-001",
+          "Region": "Asia Pacific",
+          "train_units": NaN,
+          "stockout_shipped": 17.0
+        },
+        {
+          "Date": "2021-03-01",
+          "SKU_ID": "ELA-007",
+          "Region": "Asia Pacific",
+          "train_units": NaN,
+          "stockout_shipped": 13.0
+        },
+        {
+          "Date": "2021-04-01",
+          "SKU_ID": "ELA-027",
+          "Region": "Europe",
+          "train_units": NaN,
+          "stockout_shipped": 14.0
+        },
+        {
+          "Date": "2021-04-01",
+          "SKU_ID": "ELA-044",
+          "Region": "North America",
+          "train_units": NaN,
+          "stockout_shipped": 0.0
+        },
+        {
+          "Date": "2021-04-01",
+          "SKU_ID": "ELA-078",
+          "Region": "India",
+          "train_units": NaN,
+          "stockout_shipped": 57.0
+        },
+        {
+          "Date": "2021-05-01",
+          "SKU_ID": "ELA-010",
+          "Region": "Latin America",
+          "train_units": NaN,
+          "stockout_shipped": 75.0
+        },
+        {
+          "Date": "2021-05-01",
+          "SKU_ID": "ELA-026",
+          "Region": "Asia Pacific",
+          "train_units": NaN,
+          "stockout_shipped": 14.0
+        },
+        {
+          "Date": "2021-05-01",
+          "SKU_ID": "ELA-035",
+          "Region": "India",
+          "train_units": NaN,
+          "stockout_shipped": 0.0
+        }
+      ],
+      "unlisted_suspected_rows": 58632,
+      "imputed_rows": 58632,
+      "units_sold_total": 11558566.0,
+      "units_unconstrained_total": 16331538.0,
+      "recovered_uplift_units": 4772972.0
+    },
+    "anomaly_counts_by_type": {
+      "STOCKOUT_unlisted": 58632,
+      "REAL_holiday": 12740,
+      "REAL_early_buying": 7738,
+      "STOCKOUT_listed": 5804,
+      "ERROR_missing_not_zero": 3544,
+      "STRUCTURAL_break": 3318,
+      "REAL_disruption": 1011,
+      "ERROR_unit_scale": 670,
+      "ERROR_negative": 491,
+      "REAL_one_off_order": 274,
+      "CYCLE_change": 90,
+      "CUSTOMER_switch": 23,
+      "MASTER_DATA_conflict": 15,
+      "LOST_account": 15
+    },
+    "anomaly_counts_by_action": {
+      "fixed": 65597,
+      "modelled": 24897,
+      "kept": 3582,
+      "excluded": 289
+    },
+    "skipped_methods": {
+      "IsolationForest": "Skipped (cfg.USE_ISOLATION_FOREST=False). Domain rules + event calendar scoping + robust MAD z-score/IQR already cover all anomaly classes transparently in ~2s."
+    },
+    "assumptions": {
+      "MIN_OBS_FOR_SEASONAL": 3,
+      "SEASONAL_LEVEL_WINDOW": 13,
+      "UNLISTED_STOCKOUT_DROP_RATIO": 0.55,
+      "UNLISTED_SEVERE_DROP_RATIO": 0.35,
+      "BACKORDER_CATCHUP_RATIO": 1.25,
+      "ROBUST_Z_THRESHOLD": 4.5,
+      "IQR_MULTIPLIER": 2.5,
+      "EARLY_BUYING_MIN_PRICE_HIKE_PCT": 3.0,
+      "STRUCTURAL_BREAK_RATIO": 1.8,
+      "CYCLE_ADI_DELTA": 0.75,
+      "LIFECYCLE_CONFLICT_POLICY": "smart_launch",
+      "USE_ISOLATION_FOREST": false
+    }
   }
 }
