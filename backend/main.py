@@ -191,7 +191,6 @@ def _get_timeline_source(store: DataStore, f: Filters) -> pl.DataFrame:
     if not f.skus and not store.monthly_timeline.is_empty():
         return _apply_filters(store.monthly_timeline, f, use_date=True)
 
-    # Exact SKU-level path from train_unconstrained + forecast
     tr = _apply_filters(store.train_unconstrained, f, use_date=True)
     fc = _apply_filters(store.forecast, f, use_date=True)
     parts: list[pl.DataFrame] = []
@@ -286,15 +285,26 @@ def meta_filters() -> dict[str, Any]:
     store = get_store()
     sku_df = store.sku_summary
     if not sku_df.is_empty():
-        skus_list = _clean_records(
-            sku_df.select(["SKU_ID", "SKU_Description", "Product_Family", "Business_Unit", "Lifecycle_Status", "Powertrain_Application"])
-            .unique(subset=["SKU_ID"])
+        skus_agg = (
+            sku_df.group_by("SKU_ID")
+            .agg(
+                pl.col("SKU_Description").first(),
+                pl.col("Product_Family").first(),
+                pl.col("Business_Unit").first(),
+                pl.col("Lifecycle_Status").first(),
+                pl.col("Powertrain_Application").first(),
+                pl.col("Region").drop_nulls().unique().sort().alias("regions"),
+            )
             .sort("SKU_ID")
+        )
+        skus_list = _clean_records(skus_agg)
+        customer_links = _clean_records(
+            sku_df.select(["Customer_Name", "Product_Family", "Region", "Sales_Channel"]).unique().sort("Customer_Name")
         )
         families = sorted(sku_df["Product_Family"].drop_nulls().unique().to_list())
         customers = sorted(sku_df["Customer_Name"].drop_nulls().unique().to_list())
     else:
-        skus_list, families, customers = [], [], cfg.CUSTOMERS
+        skus_list, customer_links, families, customers = [], [], [], cfg.CUSTOMERS
 
     anom_types = (
         sorted(store.anomaly_register["type"].drop_nulls().unique().to_list())
@@ -310,6 +320,7 @@ def meta_filters() -> dict[str, Any]:
         "regions": cfg.REGIONS,
         "channels": cfg.CHANNELS,
         "customers": customers,
+        "customer_links": customer_links,
         "skus": skus_list,
         "anomaly_types": anom_types,
         "whatif_shocks": shocks,
@@ -737,7 +748,6 @@ def whatif_view(
         raise HTTPException(status_code=400, detail=f"Unknown macro indicator '{indicator}'")
 
     avail_deltas = sorted(sub["delta"].unique().to_list())
-    # Snap to nearest precomputed delta if needed
     chosen_delta = min(avail_deltas, key=lambda d: abs(d - delta))
     sub = sub.filter(pl.col("delta") == chosen_delta)
 
