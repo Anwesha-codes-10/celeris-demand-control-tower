@@ -5,6 +5,7 @@ Run:  uvicorn backend.main:app --reload --port 8000
 from __future__ import annotations
 
 import io
+import os
 import json
 import logging
 import math
@@ -99,10 +100,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
+        origin.strip()
+        for origin in (
+            "http://localhost:5173,"
+            "http://127.0.0.1:5173,"
+            "http://localhost:4173,"
+            "http://127.0.0.1:4173,"
+            + os.getenv("CORS_ORIGINS", "")
+        ).split(",")
+        if origin.strip()
     ],
     allow_credentials=True,
     allow_methods=["*"],
