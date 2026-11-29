@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data and generated outputs (re-create with `python run_all.py`)
+data/raw/*.csv
+outputs/**/*.parquet
+outputs/**/*.csv
+outputs/**/*.json
+!outputs/**/.gitkeep
+!outputs/forecasts/submission.csv
+!outputs/data_quality_report.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
