@@ -1,7 +1,7 @@
 """Central configuration: paths, canonical labels, and every tunable pipeline assumption.
 
 Importing this module creates the output folders (mkdir parents, exist_ok).
-Change an assumption here, not in clean.py or anomalies.py.
+Change an assumption here, not in clean.py, anomalies.py, features.py, or forecast.py.
 """
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ ANOMALY_REGISTER = ANOMALY_DIR / "anomaly_register.csv"
 FORECAST_PARQUET = FORECAST_DIR / "forecast.parquet"
 SUBMISSION_CSV = FORECAST_DIR / "submission.csv"
 BACKTEST_METRICS = SUMMARY_DIR / "backtest_metrics.parquet"
+HIERARCHY_RECONCILIATION = SUMMARY_DIR / "hierarchy_reconciliation.parquet"
 DQ_REPORT = OUT_DIR / "data_quality_report.json"
 DECISION_LOG = DOCS_DIR / "decision_log.md"
 
@@ -167,3 +168,30 @@ LIFECYCLE_PILOT_MONTHS = 2
 
 # Optional IsolationForest (explicitly skipped by default; rules + MAD z-score + IQR cover domain anomalies transparently)
 USE_ISOLATION_FOREST = False
+
+# --------------------------------------------------------------------------- Stage 3: features & forecasting (EASY TO CHANGE)
+BACKTEST_HORIZON = 19                   # forecast horizon (months)
+BACKTEST_ORIGINS = ["2023-08", "2025-03"]  # rolling-origin cutoffs (each evaluates 19 months; add "2024-06" for 3 folds)
+TRAIN_ORIGIN_STRIDE_MONTHS = 6          # spacing of historical training origins for multi-origin direct-horizon LightGBM
+MACRO_LAGS = (1, 2, 3, 4, 5, 6)         # macro indicator lags (months)
+ONE_OFF_SAMPLE_WEIGHT = 0.2             # training sample weight for REAL_one_off_order rows
+ONE_OFF_LAG_CAP_MULT = 2.0              # cap one-off spikes at mult * Seasonal_Expected when building lag stats
+COLD_START_MIN_OBS = 3                  # fewer observed months at origin -> blend predecessor/segment prior
+EOL_TAPER_MONTHS = 3                    # linear taper window leading into EOL_Date
+TSB_ALPHA_D = 0.2                       # TSB demand smoothing parameter
+TSB_ALPHA_P = 0.2                       # TSB inter-demand probability smoothing parameter
+LGBM_TWEEDIE_POWER = 1.35               # Tweedie variance power (1 < p < 2 for zero-inflated demand)
+LGBM_BLEND_WEIGHT = 0.65                # LightGBM weight in LGBM + best-baseline blend candidate
+SEGMENT_SELECT_MIN_WAPE_GAIN = 0.002    # min WAPE improvement over best baseline to override per family
+LGBM_PARAMS = {
+    "n_estimators": 400,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 40,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "random_state": SEED,
+    "n_jobs": -1,
+    "verbose": -1,
+}

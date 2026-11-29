@@ -440,11 +440,12 @@
   },
   "stages_completed": [
     "cleaning",
-    "anomalies"
+    "anomalies",
+    "forecast"
   ],
   "stage2_anomalies": {
-    "generated_at_utc": "2026-11-29T07:28:35+00:00",
-    "runtime_seconds": 7.199,
+    "generated_at_utc": "2026-11-29T08:05:48+00:00",
+    "runtime_seconds": 8.023,
     "rows_train_unconstrained": 244566,
     "rows_anomaly_register": 94365,
     "stockouts": {
@@ -568,5 +569,57 @@
       "LIFECYCLE_CONFLICT_POLICY": "smart_launch",
       "USE_ISOLATION_FOREST": false
     }
+  },
+  "stage3_forecast": {
+    "generated_at_utc": "2026-11-29T08:01:44+00:00",
+    "runtime_seconds": 325.47,
+    "strategy": "multi_origin_direct_horizon_1_to_19_leak_free",
+    "backtest_origins": [
+      "2023-08",
+      "2025-03"
+    ],
+    "overall_backtest_metrics": {
+      "SeasonalNaive": {
+        "wape": 0.6204,
+        "bias": -0.0212
+      },
+      "TSB": {
+        "wape": 0.5655,
+        "bias": -0.0177
+      },
+      "LightGBM_Tweedie": {
+        "wape": 0.4723,
+        "bias": -0.0394
+      },
+      "LightGBM_P50": {
+        "wape": 0.4416,
+        "bias": -0.1963
+      },
+      "Blend_LGBM_SeasonalNaive": {
+        "wape": 0.4926,
+        "bias": -0.033
+      },
+      "Blend_LGBM_TSB": {
+        "wape": 0.4913,
+        "bias": -0.0318
+      }
+    },
+    "overall_winner": "LightGBM_P50",
+    "family_winners": {
+      "Brake & Safety Systems": "LightGBM_P50",
+      "Chassis & Structural": "LightGBM_P50",
+      "Electrical Assemblies": "LightGBM_P50",
+      "Hydraulic Systems": "LightGBM_P50",
+      "Powertrain Components": "LightGBM_P50",
+      "Precision Machined Parts": "LightGBM_P50",
+      "Thermal Management": "LightGBM_P50"
+    },
+    "forecast_rows": 58219,
+    "total_forecast_p10": 1677344,
+    "total_forecast_p50": 3196724,
+    "total_forecast_p90": 6414767,
+    "total_forecast_revenue_usd": 2962118184.18,
+    "cold_start_rows": 117,
+    "zero_lifecycle_rows": 156
   }
 }
